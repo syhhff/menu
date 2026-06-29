@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>🌸 菜单</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #fff5f7;
+  color: #333;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: 80px;
+}
+
+/* ====== Header ====== */
+.header {
+  background: linear-gradient(135deg, #f8c8d4 0%, #f0a0b8 30%, #e891a5 60%, #f8c8d4 100%);
+  padding: 20px 16px 24px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(200,100,120,0.2);
+}
+.header h1 { font-size: 22px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.header .sub { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 4px; }
+
+/* ====== Floating Cart Button ====== */
+.cart-fab {
+  position: fixed; bottom: 20px; right: 20px; z-index: 200;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #e891a5, #d47890);
+  color: #fff; border: none; font-size: 24px;
+  box-shadow: 0 4px 16px rgba(200,100,120,0.4);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.cart-fab .badge {
+  position: absolute; top: -4px; right: -4px;
+  background: #ff4757; color: #fff; font-size: 12px;
+  min-width: 22px; height: 22px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold;
+}
+
+/* ====== Category Tabs ====== */
+.cat-tabs {
+  display: flex; overflow-x: auto; gap: 10px; padding: 14px 12px;
+  background: #fff; position: sticky; top: 0; z-index: 99;
+  border-bottom: 1px solid #f0e0e4;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+  font-size: 14px; border: 1.5px solid #f0c0ce; background: #fff;
+  color: #c07085; white-space: nowrap; cursor: pointer;
+  transition: all .2s;
+}
+.cat-tab.active { background: #e891a5; color: #fff; border-color: #e891a5; font-weight: bold; }
+
+/* ====== Dish Cards ====== */
+.section { padding: 12px; }
+.section-title { font-size: 15px; color: #999; padding: 8px 4px 4px; }
+
+.dish-card {
+  background: #fff; border-radius: 14px; padding: 16px;
+  margin-bottom: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  cursor: pointer; transition: transform .15s;
+  border-left: 4px solid #e891a5;
+}
+.dish-card:active { transform: scale(0.98); }
+.dish-name { font-size: 17px; font-weight: 600; color: #333; }
+.dish-meta { font-size: 12px; color: #999; margin: 6px 0; display: flex; gap: 12px; }
+.dish-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  font-size: 11px; padding: 2px 10px; border-radius: 10px;
+  background: #fff0f3; color: #d47890;
+}
+
+/* ====== Modal ====== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn .25s;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: #fff; border-radius: 20px 20px 0 0; width: 100%;
+  max-height: 85vh; overflow-y: auto; padding: 20px 18px 30px;
+  animation: slideUp .3s;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 16px; }
+.modal h2 { font-size: 20px; color: #333; margin-bottom: 4px; }
+.modal .dish-meta { margin-bottom: 16px; }
+
+.ingredients { background: #fafafa; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.ingredients h4 { font-size: 14px; color: #e891a5; margin-bottom: 8px; }
+.ingredients li { font-size: 14px; color: #555; padding: 3px 0; list-style: disc; margin-left: 18px; }
+
+.steps { margin-bottom: 16px; }
+.steps h4 { font-size: 14px; color: #e891a5; margin-bottom: 8px; }
+.step-item { font-size: 14px; color: #555; padding: 6px 0; display: flex; gap: 10px; }
+.step-num {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff0f3; color: #e891a5; display: flex;
+  align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
+}
+
+.benefits {
+  background: linear-gradient(135deg, #fff5f7, #ffe8ee);
+  border-radius: 12px; padding: 14px; margin-bottom: 16px;
+}
+.benefits h4 { font-size: 14px; color: #d47890; margin-bottom: 6px; }
+.benefits p { font-size: 13px; color: #666; line-height: 1.7; }
+
+.btn {
+  display: block; width: 100%; padding: 14px; border-radius: 12px;
+  font-size: 16px; font-weight: 600; border: none; cursor: pointer;
+  transition: all .2s; margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #e891a5, #d47890);
+  color: #fff; box-shadow: 0 4px 12px rgba(200,100,120,0.3);
+}
+.btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+.btn-outline { background: #fff; color: #e891a5; border: 1.5px solid #e891a5; }
+.btn-outline:active { background: #fff5f7; }
+
+.qty-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; justify-content: center; }
+.qty-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 2px solid #e891a5;
+  background: #fff; color: #e891a5; font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.qty-num { font-size: 22px; font-weight: bold; color: #333; min-width: 40px; text-align: center; }
+
+/* ====== Cart Page ====== */
+.cart-page { display: none; }
+.cart-page.show { display: block; }
+.cart-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; background: #fff; margin: 8px 12px;
+  border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 15px; font-weight: 600; }
+.cart-item-cal { font-size: 12px; color: #999; }
+.cart-item-actions { display: flex; align-items: center; gap: 8px; }
+.cart-del-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ddd;
+  background: #fff; color: #ff4757; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.empty-cart { text-align: center; padding: 60px 20px; color: #ccc; }
+.empty-cart .icon { font-size: 60px; margin-bottom: 16px; }
+
+.cart-summary {
+  background: #fff; margin: 12px; border-radius: 14px; padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+}
+.cart-summary h3 { font-size: 16px; color: #e891a5; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #f0e0e4; }
+.summary-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; color: #666; }
+.cart-actions { padding: 12px; display: flex; gap: 10px; }
+.cart-actions .btn { flex: 1; font-size: 14px; }
+
+/* ====== Order Summary ====== */
+.order-tags { margin-top: 8px; }
+.order-tag {
+  display: inline-block; margin: 3px 4px; font-size: 11px; padding: 3px 10px;
+  border-radius: 10px; background: #fff0f3; color: #d47890;
+}
+
+/* ====== Guide Page ====== */
+.guide-page { display: none; padding: 16px; }
+.guide-page.show { display: block; }
+.guide-block { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.guide-block h3 { font-size: 16px; color: #e891a5; margin-bottom: 10px; }
+.guide-block p, .guide-block li { font-size: 14px; color: #555; line-height: 1.8; }
+.guide-block ul { list-style: none; padding: 0; }
+.guide-block li::before { content: "• "; color: #e891a5; }
+.guide-warn { background: #fff3cd; border-radius: 12px; padding: 14px; margin-top: 12px; }
+.guide-warn p { font-size: 13px; color: #856404; font-weight: bold; }
+
+/* ====== Bottom Nav ====== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+  background: #fff; display: flex; border-top: 1px solid #f0e0e4;
+  padding: 6px 0 env(safe-area-inset-bottom, 6px);
+}
+.nav-item {
+  flex: 1; text-align: center; padding: 8px 0; cursor: pointer;
+  font-size: 12px; color: #999; transition: color .2s;
+}
+.nav-item.active { color: #e891a5; }
+.nav-item .nav-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(0,0,0,0.75); color: #fff; padding: 12px 24px;
+  border-radius: 10px; font-size: 15px; z-index: 500; pointer-events: none;
+  animation: toastIn .3s;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%,-50%) scale(0.8); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+</style>
+</head>
+<body>
+
+<!-- ====== Header ====== -->
+<div class="header">
+  <h1>🌸 菜单</h1>
+  <div class="sub">科学饮食 · 辅助康复 · 美味安心</div>
+</div>
+
+<!-- ====== Cart FAB ====== -->
+<button class="cart-fab" onclick="showCart()">
+  🛒<span class="badge" id="cartBadge">0</span>
+</button>
+
+<!-- ====== Main Content Area ====== -->
+<div id="mainPage">
+  <!-- Category Tabs -->
+  <div class="cat-tabs" id="catTabs"></div>
+  <!-- Dish List -->
+  <div id="dishList"></div>
+</div>
+
+<!-- ====== Cart Page ====== -->
+<div class="cart-page" id="cartPage"></div>
+
+<!-- ====== Guide Page ====== -->
+<div class="guide-page" id="guidePage"></div>
+
+<!-- ====== Bottom Nav ====== -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="navMenu" onclick="showMain()">
+    <span class="nav-icon">📋</span>菜单
+  </div>
+  <div class="nav-item" id="navCart" onclick="showCart()">
+    <span class="nav-icon">🛒</span>点餐单
+  </div>
+  <div class="nav-item" id="navGuide" onclick="showGuide()">
+    <span class="nav-icon">📖</span>饮食指南
+  </div>
+</div>
+
+<!-- ====== Detail Modal ====== -->
+<div class="modal-overlay" id="modal" style="display:none;" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ====== Toast ====== -->
+<div id="toast" style="display:none;"></div>
+
+<script>
+// ==================== DATA ====================
+const RECIPES = {
+  breakfast: {
+    icon: "🥣", name: "早餐", desc: "营养早餐 — 开启元气满满的一天",
+    tip: "早餐应包含优质蛋白 + 全谷物 + 水果",
+    dishes: [
+      { id:"B01", name:"南瓜小米粥", calories:"~180 kcal", time:"30分钟",
+        ingredients:["南瓜 200g","小米 100g","枸杞 10粒","清水 800ml"],
+        steps:["南瓜去皮去籽，切成小丁","小米淘洗干净，清水浸泡15分钟","锅中加水烧开，放入小米煮15分钟","加入南瓜丁继续煮15分钟至烂熟","出锅前撒入枸杞即可"],
+        benefits:"健脾养胃、补中益气。南瓜富含β-胡萝卜素，小米易消化，特别适合放化疗期间胃口不佳时食用。",
+        tags:["健脾养胃","易消化","放化疗期"] },
+      { id:"B02", name:"燕麦蓝莓能量碗", calories:"~320 kcal", time:"10分钟",
+        ingredients:["即食燕麦片 50g","蓝莓 50g","低脂酸奶 100ml","核桃仁 15g","亚麻籽粉 1汤匙","蜂蜜 少许（可选）"],
+        steps:["燕麦片用热水泡开（或隔夜冷泡）","倒入低脂酸奶搅拌均匀","铺上新鲜蓝莓","撒上核桃仁碎和亚麻籽粉","如需甜味可淋少许蜂蜜"],
+        benefits:"蓝莓富含花青素（强抗氧化剂），燕麦提供可溶性膳食纤维，亚麻籽含木酚素（有助调节雌激素代谢）。",
+        tags:["抗氧化","高纤维","快手早餐"] },
+      { id:"B03", name:"全麦面包配水煮蛋", calories:"~280 kcal", time:"15分钟",
+        ingredients:["全麦面包 2片","鸡蛋 1个","牛油果 半个","小番茄 5颗","橄榄油 少许","黑胡椒 少许"],
+        steps:["鸡蛋冷水下锅，水开后煮8分钟，捞出过凉水剥壳切片","牛油果对半切开去核，用勺子挖出切片","全麦面包烤至微脆（可选）","将鸡蛋片和牛油果片铺在面包上","小番茄对半切开摆盘，淋少许橄榄油，撒黑胡椒"],
+        benefits:"全麦面包低GI值稳定血糖，鸡蛋提供优质蛋白，牛油果富含单不饱和脂肪酸和谷胱甘肽（抗氧化）。",
+        tags:["高蛋白","稳定血糖","术后恢复"] },
+      { id:"B04", name:"山药红枣粥", calories:"~210 kcal", time:"35分钟",
+        ingredients:["山药 150g","红枣 8枚","大米 80g","清水 1000ml"],
+        steps:["山药去皮切滚刀块（戴手套防过敏）","红枣洗净去核","大米淘洗干净","所有材料入锅加足水","大火煮开后转小火熬30分钟至粥稠"],
+        benefits:"山药健脾补肾、红枣补气养血，适合术后体虚、气血不足者。山药多糖有免疫调节作用。",
+        tags:["补气血","健脾补肾","术后调理"] },
+      { id:"B05", name:"菠菜鸡蛋饼", calories:"~250 kcal", time:"15分钟",
+        ingredients:["菠菜 100g","鸡蛋 2个","全麦面粉 30g","橄榄油 1汤匙","盐 少许"],
+        steps:["菠菜焯水30秒捞出挤干，切碎","鸡蛋打散，加入全麦面粉搅拌至无颗粒","加入菠菜碎和少许盐拌匀","平底锅刷薄油，倒入面糊摊平","中小火煎至两面金黄即可"],
+        benefits:"菠菜富含叶酸和铁，鸡蛋补充蛋白质，全麦面粉增加膳食纤维。简单快手，适合早餐。",
+        tags:["补铁","高纤维","快手"] }
+    ]
+  },
+  main_dish: {
+    icon: "🍚", name: "主菜", desc: "荤素搭配 — 优质蛋白与蔬菜的完美结合",
+    tip: "每餐保证一份优质蛋白（鱼/鸡/豆制品）+ 两份蔬菜",
+    dishes: [
+      { id:"M01", name:"清蒸鲈鱼", calories:"~220 kcal", time:"25分钟",
+        ingredients:["鲈鱼 1条（约500g）","姜 1块","小葱 2根","蒸鱼豉油 2汤匙","橄榄油 1汤匙","料酒 1汤匙"],
+        steps:["鲈鱼去鳞去内脏洗净，两面各划三刀","鱼身抹料酒，姜切片、葱切段塞入鱼腹和刀口","水开后上锅大火蒸10-12分钟","倒掉盘中蒸出的腥水","撒上葱丝，淋蒸鱼豉油","另起锅烧热橄榄油，浇在鱼身上即可"],
+        benefits:"鲈鱼富含优质蛋白和Omega-3脂肪酸，清蒸少油健康，易于消化吸收，促进术后伤口愈合。",
+        tags:["高蛋白","Omega-3","术后恢复"] },
+      { id:"M02", name:"香菇炖鸡", calories:"~350 kcal", time:"60分钟",
+        ingredients:["鸡腿肉（去皮） 300g","干香菇 30g","红枣 5枚","枸杞 10g","姜 3片","料酒 1汤匙","盐 少许"],
+        steps:["干香菇提前温水泡发2小时，去蒂","鸡腿肉去皮切块，冷水下锅焯水去血沫","捞出鸡肉冲洗干净","砂锅中放入鸡肉、香菇、红枣、姜片、料酒","加足量清水，大火烧开转小火炖45分钟","出锅前5分钟加入枸杞和少许盐"],
+        benefits:"鸡肉去皮后低脂高蛋白，香菇含香菇多糖（增强免疫力），红枣枸杞补气血。",
+        tags:["增强免疫","滋补","高蛋白"] },
+      { id:"M03", name:"番茄炒蛋", calories:"~200 kcal", time:"10分钟",
+        ingredients:["鸡蛋 3个","番茄 2个（约300g）","小葱 1根","橄榄油 1汤匙","盐 少许","糖 少许（可选）"],
+        steps:["鸡蛋打散加少许盐搅匀","番茄洗净切小块","锅中倒油烧热，倒入蛋液炒至凝固盛出","余油放入番茄块翻炒至出汁软烂","倒回鸡蛋翻炒均匀，加盐调味","撒葱花出锅"],
+        benefits:"番茄富含番茄红素（强抗氧化剂，加热后更易吸收），鸡蛋补充蛋白质。开胃生津。",
+        tags:["抗氧化","开胃","家常"] },
+      { id:"M04", name:"蒜蓉西兰花炒虾仁", calories:"~180 kcal", time:"15分钟",
+        ingredients:["西兰花 250g","虾仁 150g","大蒜 3瓣","姜 2片","橄榄油 1汤匙","盐 少许","料酒 少许"],
+        steps:["西兰花掰小朵，淡盐水浸泡10分钟后洗净","虾仁挑去虾线，用料酒和姜丝腌制5分钟","西兰花沸水焯1分钟捞出过凉","蒜切末，锅中倒油爆香蒜末","放入虾仁翻炒至变色","加入西兰花翻炒均匀，加盐调味"],
+        benefits:"西兰花是十字花科蔬菜，含萝卜硫素（抗癌明星成分）；虾仁低脂高蛋白，富含硒元素。",
+        tags:["十字花科","抗癌","高蛋白"] },
+      { id:"M05", name:"豆腐炖鲫鱼", calories:"~280 kcal", time:"40分钟",
+        ingredients:["鲫鱼 1条（约400g）","嫩豆腐 1块","姜 5片","小葱 2根","料酒 1汤匙","盐 少许","白胡椒粉 少许"],
+        steps:["鲫鱼去鳞去内脏洗净，两面划刀","豆腐切2cm方块","锅中少许油，放入鲫鱼煎至两面微黄","加入姜片、料酒和足量开水","大火煮10分钟至汤色变白","加入豆腐继续煮10分钟，加盐和白胡椒粉调味，撒葱花"],
+        benefits:"鲫鱼蛋白质优良易吸收，豆腐含大豆异黄酮（适量食用安全且有益），汤汁鲜美适合术后滋补。",
+        tags:["高蛋白","术后滋补","豆制品"] },
+      { id:"M06", name:"芦笋炒鸡胸肉", calories:"~190 kcal", time:"15分钟",
+        ingredients:["鸡胸肉 200g","芦笋 200g","胡萝卜 半根","蒜 2瓣","橄榄油 1汤匙","生抽 1茶匙","淀粉 少许"],
+        steps:["鸡胸肉切薄片，加少许生抽和淀粉抓匀腌制10分钟","芦笋去掉老根，斜切段；胡萝卜切片","芦笋和胡萝卜焯水1分钟捞出","锅中倒油，放入鸡肉片滑炒至变白盛出","爆香蒜末，加入芦笋胡萝卜翻炒","倒回鸡肉翻炒均匀，加盐调味"],
+        benefits:"芦笋含天门冬酰胺和硒（抗氧化、增强免疫），鸡胸肉低脂高蛋白，胡萝卜富含β-胡萝卜素。",
+        tags:["低脂","高蛋白","抗氧化"] }
+    ]
+  },
+  vegetable_side: {
+    icon: "🥗", name: "蔬菜/凉菜", desc: "清爽蔬菜 — 补充维生素与膳食纤维",
+    tip: "每天摄入5种以上蔬菜，深色蔬菜占一半",
+    dishes: [
+      { id:"V01", name:"凉拌海带丝", calories:"~60 kcal", time:"10分钟",
+        ingredients:["干海带丝 50g","大蒜 2瓣","香菜 少许","生抽 1汤匙","香醋 1汤匙","香油 几滴"],
+        steps:["干海带丝温水泡发30分钟，洗净","沸水焯烫2分钟，捞出过凉开水","沥干水分放入碗中","蒜切末、香菜切段放入","加入生抽、香醋、香油拌匀即可"],
+        benefits:"海带富含褐藻胶和碘，有软坚散结之效。海带多糖可增强免疫功能。",
+        tags:["软坚散结","低卡","碘"] },
+      { id:"V02", name:"蒜蓉清炒菠菜", calories:"~70 kcal", time:"8分钟",
+        ingredients:["新鲜菠菜 300g","大蒜 3瓣","橄榄油 1汤匙","盐 少许"],
+        steps:["菠菜去根洗净","沸水中加少许盐和油，菠菜焯水30秒","捞出过凉水，挤干水分","蒜切末，锅中倒油爆香","放入菠菜快速翻炒，加盐调味即可"],
+        benefits:"菠菜富含叶酸、铁、维生素K。深绿色叶菜有助降低乳腺癌复发风险。",
+        tags:["深色蔬菜","补铁","叶酸"] },
+      { id:"V03", name:"凉拌黑木耳", calories:"~80 kcal", time:"15分钟",
+        ingredients:["干黑木耳 30g","黄瓜 半根","胡萝卜 半根","蒜 2瓣","生抽 1汤匙","醋 1汤匙","香油 几滴"],
+        steps:["黑木耳提前温水泡发2小时，去蒂撕小朵","沸水焯烫3分钟，捞出过凉","黄瓜和胡萝卜切丝","蒜切末，所有材料放入碗中","加生抽、醋、香油拌匀"],
+        benefits:"黑木耳富含多糖体，有助增强免疫力和抗肿瘤。木耳胶质可促进肠道蠕动。",
+        tags:["菌菇类","免疫增强","排毒"] },
+      { id:"V04", name:"蚝油香菇", calories:"~90 kcal", time:"10分钟",
+        ingredients:["鲜香菇 250g","蚝油 1汤匙","蒜 2瓣","橄榄油 1汤匙","葱花 少许"],
+        steps:["香菇洗净去蒂，大朵的切半","沸水焯1分钟捞出","锅中倒油，爆香蒜末","放入香菇翻炒","加入蚝油和少许水翻炒均匀","撒葱花出锅"],
+        benefits:"香菇含香菇多糖，是公认的免疫增强剂。蚝油提鲜不需额外加盐。",
+        tags:["菌菇类","免疫增强","家常"] },
+      { id:"V05", name:"山药炒木耳", calories:"~110 kcal", time:"12分钟",
+        ingredients:["山药 200g","干黑木耳 20g","胡萝卜 半根","橄榄油 1汤匙","盐 少许"],
+        steps:["黑木耳提前泡发，撕小朵焯水","山药去皮切片（戴手套），泡入清水中防氧化","胡萝卜切片","锅中倒油，先炒胡萝卜片1分钟","加入山药片和木耳翻炒至山药变透明","加盐调味即可"],
+        benefits:"山药健脾养胃，木耳清肠排毒，两者搭配营养互补。山药黏液蛋白有助保护胃黏膜。",
+        tags:["健脾","清肠","营养互补"] }
+    ]
+  },
+  soup: {
+    icon: "🍲", name: "汤品", desc: "滋补汤羹 — 暖心暖胃，营养好吸收",
+    tip: "汤品是放化疗期间补充营养的好方式，易吞咽、好消化",
+    dishes: [
+      { id:"S01", name:"白萝卜海带排骨汤", calories:"~200 kcal", time:"90分钟",
+        ingredients:["排骨（瘦） 200g","白萝卜 1根","干海带 30g","姜 3片","料酒 少许","盐 少许"],
+        steps:["排骨冷水下锅焯水去血沫，捞出洗净","干海带泡发洗净切块","白萝卜去皮切滚刀块","排骨、海带、姜片、料酒入锅，加足水","大火烧开转小火煲1小时","加入白萝卜继续煲20分钟","加盐调味即可"],
+        benefits:"白萝卜含硫代葡萄糖苷（抗癌），海带软坚散结，排骨提供胶原蛋白。汤清味鲜，不油腻。",
+        tags:["清淡","抗癌食材","滋补"] },
+      { id:"S02", name:"番茄菌菇汤", calories:"~120 kcal", time:"25分钟",
+        ingredients:["番茄 2个","蟹味菇 100g","金针菇 100g","豆腐 半块","鸡蛋 1个","葱花 少许","盐 少许"],
+        steps:["番茄切小块，菌菇去根洗净，豆腐切小块","锅中少许油，放入番茄炒至出汁","加入足量清水烧开","放入菌菇和豆腐煮8分钟","鸡蛋打散淋入锅中，搅拌成蛋花","加盐调味，撒葱花"],
+        benefits:"多种菌菇富含多糖增强免疫，番茄红素抗氧化，豆腐提供植物蛋白。色彩鲜艳，增进食欲。",
+        tags:["多菌菇","抗氧化","植物蛋白"] },
+      { id:"S03", name:"莲子百合银耳羹", calories:"~150 kcal", time:"60分钟",
+        ingredients:["干银耳 1朵","莲子 30g","百合 20g","红枣 5枚","枸杞 10g","冰糖 少许（可选）"],
+        steps:["银耳提前温水泡发2小时，去蒂撕小朵","莲子去芯（苦），百合洗净","银耳入锅加足水，大火烧开转小火熬40分钟","加入莲子、百合、红枣继续熬20分钟至银耳出胶","出锅前5分钟加枸杞","如需甜味加少许冰糖"],
+        benefits:"银耳润肺养阴、富含多糖，莲子安神养心，百合清心安神。适合放化疗后口干、烦躁者。",
+        tags:["润肺养阴","安神","甜品"] },
+      { id:"S04", name:"冬瓜薏仁汤", calories:"~90 kcal", time:"50分钟",
+        ingredients:["冬瓜 300g","薏仁 50g","姜 3片","盐 少许"],
+        steps:["薏仁提前浸泡2小时","冬瓜去皮去籽切块","锅中加水放入薏仁和姜片","大火烧开转小火煮30分钟","加入冬瓜继续煮15分钟","加少许盐调味"],
+        benefits:"冬瓜利水消肿（适合术后上肢淋巴水肿者），薏仁健脾渗湿。清淡低卡。",
+        tags:["利水消肿","健脾渗湿","低卡"] }
+    ]
+  },
+  porridge: {
+    icon: "🍵", name: "粥品", desc: "养生粥 — 温和滋养，最适合虚弱时食用",
+    tip: "放化疗期间食欲不振、吞咽困难时，粥品是最佳选择",
+    dishes: [
+      { id:"P01", name:"大枣龙眼枸杞粥", calories:"~260 kcal", time:"45分钟",
+        ingredients:["大枣 10枚","龙眼肉 15g","枸杞 15g","薏苡仁 100g","大米 50g","冰糖 少许"],
+        steps:["薏苡仁提前浸泡2小时","大枣洗净去核，龙眼肉洗净","所有材料（除枸杞外）入锅加足水","大火烧开转小火熬35分钟","出锅前5分钟加入枸杞","可加少许冰糖调味"],
+        benefits:"健脾补肾、填髓生血，特别适合化疗后白细胞/血小板减少者。大枣补气、龙眼养血、枸杞滋肾。",
+        tags:["升白","补血","化疗后"] },
+      { id:"P02", name:"薏仁绿豆粥", calories:"~180 kcal", time:"40分钟",
+        ingredients:["薏仁 50g","绿豆 50g","大米 30g","清水 1500ml"],
+        steps:["薏仁和绿豆提前浸泡3小时","大米淘洗干净","所有材料入锅加足水","大火烧开转小火熬30-40分钟","熬至豆烂粥稠即可"],
+        benefits:"薏仁健脾渗湿（有抗肿瘤作用），绿豆清热解毒。适合夏季食用，可缓解放化疗引起的热毒反应。",
+        tags:["清热解毒","夏季推荐","健脾"] },
+      { id:"P03", name:"红薯糙米粥", calories:"~220 kcal", time:"50分钟",
+        ingredients:["红薯 1个（约200g）","糙米 80g","清水 1200ml"],
+        steps:["糙米提前浸泡4小时（或隔夜）","红薯去皮切小块","糙米入锅加足水，大火烧开转小火熬20分钟","加入红薯块继续熬20-25分钟","熬至红薯软烂、粥黏稠即可"],
+        benefits:"红薯富含β-胡萝卜素和膳食纤维，糙米保留米糠层（富含维生素B族和GABA），有助稳定血糖。",
+        tags:["高纤维","稳定血糖","全谷物"] }
+    ]
+  },
+  beverage: {
+    icon: "🍹", name: "饮品/甜品", desc: "健康饮品 — 补水抗氧化，小甜点也安心",
+    tip: "多喝水（每日1500-2000ml），绿茶富含儿茶素，适量饮用有益",
+    dishes: [
+      { id:"D01", name:"草莓奇亚籽布丁", calories:"~200 kcal", time:"5分钟（需冷藏过夜）",
+        ingredients:["无糖杏仁奶（或低脂牛奶） 200ml","奇亚籽 3汤匙","草莓 100g","香草精 少许","新鲜蓝莓 少许（装饰用）"],
+        steps:["草莓洗净，取一半捣成泥","将杏仁奶、奇亚籽、草莓泥、香草精混合搅匀","倒入杯中，盖保鲜膜冷藏过夜（至少4小时）","取出后搅拌一下，铺上剩余草莓和蓝莓即可"],
+        benefits:"奇亚籽富含Omega-3和膳食纤维，草莓含鞣花酸（抗癌），无添加糖，健康甜品替代。",
+        tags:["Omega-3","无添加糖","健康甜品"] },
+      { id:"D02", name:"粉红能量思慕雪", calories:"~250 kcal", time:"5分钟",
+        ingredients:["冷冻树莓 100g","冷冻草莓 80g","甜菜根（熟） 半个","无糖杏仁奶 150ml","希腊酸奶 100ml","亚麻籽粉 1汤匙","鲜姜末 少许"],
+        steps:["甜菜根煮熟或买即食包装，切小块","所有材料放入搅拌机","高速搅打至顺滑","倒入碗中，可加新鲜水果和坚果碎做topping"],
+        benefits:"多种莓果富含花青素和鞣花酸，甜菜根含甜菜红素（抗氧化），姜有助缓解恶心。",
+        tags:["抗氧化","抗恶心","颜值高"] },
+      { id:"D03", name:"蜂蜜柠檬姜茶", calories:"~40 kcal", time:"5分钟",
+        ingredients:["新鲜柠檬 半个","生姜 3片","蜂蜜 1茶匙","热水 300ml"],
+        steps:["柠檬切片，姜切片","杯中放入姜片，冲入热水泡3分钟","挤入柠檬汁","待水温降至温热（约60°C以下）加入蜂蜜搅匀"],
+        benefits:"姜可缓解放化疗恶心呕吐，柠檬富含维生素C，蜂蜜润喉。注意蜂蜜需温水冲泡以保留活性酶。",
+        tags:["缓解恶心","维C","暖身"] },
+      { id:"D04", name:"西瓜莓果清凉饮", calories:"~80 kcal", time:"5分钟",
+        ingredients:["西瓜（去籽） 300g","草莓 100g","青柠汁 半个","薄荷叶 5片","冰块 少许（可选）"],
+        steps:["西瓜切小块去籽","草莓去蒂洗净","所有材料放入搅拌机","搅打至顺滑","倒入杯中，薄荷叶装饰"],
+        benefits:"西瓜补水清热，富含番茄红素；薄荷清新提神。适合夏季解暑，补充水分。",
+        tags:["补水","清热","夏季推荐"] }
+    ]
+  }
+};
+
+const CAT_KEYS = Object.keys(RECIPES);
+let cart = [];
+let currentCat = CAT_KEYS[0];
+
+// ==================== RENDER ====================
+function renderCatTabs() {
+  const el = document.getElementById('catTabs');
+  el.innerHTML = CAT_KEYS.map((k, i) => {
+    const cat = RECIPES[k];
+    return `<div class="cat-tab${k===currentCat?' active':''}" onclick="selectCat('${k}')">${cat.icon} ${cat.name}</div>`;
+  }).join('');
+}
+
+function selectCat(key) {
+  currentCat = key;
+  renderCatTabs();
+  renderDishes();
+  document.getElementById('dishList').scrollIntoView({behavior:'smooth'});
+}
+
+function renderDishes() {
+  const cat = RECIPES[currentCat];
+  const el = document.getElementById('dishList');
+  el.innerHTML = `
+    <div class="section">
+      <div class="section-title">💡 ${cat.tip}</div>
+      ${cat.dishes.map(d => `
+        <div class="dish-card" onclick="openDetail('${currentCat}', '${d.id}')">
+          <div class="dish-name">${d.name}</div>
+          <div class="dish-meta">
+            <span>🔥 ${d.calories}</span>
+            <span>⏱ ${d.time}</span>
+          </div>
+          <div class="dish-tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==================== MODAL ====================
+let modalDish = null, modalCat = null, modalQty = 1;
+
+function openDetail(catKey, dishId) {
+  modalCat = catKey;
+  modalDish = RECIPES[catKey].dishes.find(d => d.id === dishId);
+  modalQty = 1;
+  renderModal();
+  document.getElementById('modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function renderModal() {
+  const d = modalDish;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-handle"></div>
+    <h2>${d.name}</h2>
+    <div class="dish-meta">🔥 ${d.calories} &nbsp;|&nbsp; ⏱ ${d.time}</div>
+
+    <div class="ingredients">
+      <h4>🥬 食材清单</h4>
+      <ul>${d.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>
+
+    <div class="steps">
+      <h4>👩‍🍳 做法步骤</h4>
+      ${d.steps.map((s,i)=>`<div class="step-item"><span class="step-num">${i+1}</span><span>${s}</span></div>`).join('')}
+    </div>
+
+    <div class="benefits">
+      <h4>💚 营养功效</h4>
+      <p>${d.benefits}</p>
+    </div>
+
+    <div class="qty-row">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span class="qty-num" id="modalQty">${modalQty}</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+
+    <button class="btn btn-primary" onclick="addToCart()">🛒 加入点餐单</button>
+    <button class="btn btn-outline" onclick="closeModal()">↩ 返回</button>
+  `;
+}
+
+function changeQty(delta) {
+  modalQty = Math.max(1, Math.min(10, modalQty + delta));
+  document.getElementById('modalQty').textContent = modalQty;
+}
+
+function addToCart() {
+  const existing = cart.find(item => item.id === modalDish.id);
+  if (existing) {
+    existing.qty += modalQty;
+  } else {
+    cart.push({ ...modalDish, qty: modalQty });
+  }
+  updateCartBadge();
+  showToast(`✅ 已添加 ${modalDish.name} x${modalQty}`);
+  closeModal();
+}
+
+// ==================== CART ====================
+function showCart() {
+  document.getElementById('mainPage').style.display = 'none';
+  document.getElementById('cartPage').classList.add('show');
+  document.getElementById('guidePage').classList.remove('show');
+  document.getElementById('navCart').classList.add('active');
+  document.getElementById('navMenu').classList.remove('active');
+  document.getElementById('navGuide').classList.remove('active');
+  renderCart();
+  window.scrollTo(0, 0);
+}
+
+function renderCart() {
+  const el = document.getElementById('cartPage');
+  if (cart.length === 0) {
+    el.innerHTML = `
+      <div class="empty-cart">
+        <div class="icon">🛒</div>
+        <p>点餐单空空如也～</p>
+        <p style="font-size:13px;">快去菜单看看吧！</p>
+        <button class="btn btn-primary" style="margin-top:20px; width:auto; display:inline-block; padding:12px 40px;" onclick="showMain()">📋 去看菜单</button>
+      </div>
+    `;
+    return;
+  }
+
+  const totalCal = cart.reduce((sum, d) => {
+    const m = d.calories.match(/(\d+)/);
+    return sum + (m ? parseInt(m[1]) * d.qty : 0);
+  }, 0);
+
+  const allTags = [...new Set(cart.flatMap(d => d.tags || []))];
+  const commonTags = allTags.filter(t => cart.filter(d => (d.tags||[]).includes(t)).length >= 2);
+
+  el.innerHTML = `
+    <div style="padding:12px; font-size:16px; font-weight:bold; color:#e891a5;">🛒 我的点餐单</div>
+    ${cart.map((d, i) => `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${d.name}</div>
+          <div class="cart-item-cal">🔥 ${d.calories} × ${d.qty}</div>
+        </div>
+        <div class="cart-item-actions">
+          <button class="qty-btn" style="width:30px;height:30px;font-size:16px;" onclick="cartQty(${i}, -1)">−</button>
+          <span style="font-weight:bold;min-width:24px;text-align:center;">${d.qty}</span>
+          <button class="qty-btn" style="width:30px;height:30px;font-size:16px;" onclick="cartQty(${i}, 1)">+</button>
+          <button class="cart-del-btn" onclick="cartRemove(${i})">🗑</button>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="cart-summary">
+      <h3>📊 点餐摘要</h3>
+      <div class="summary-row"><span>菜品数量</span><span><b>${cart.reduce((s,d)=>s+d.qty,0)}</b> 份</span></div>
+      <div class="summary-row"><span>预估热量</span><span><b>~${totalCal} kcal</b></span></div>
+      ${commonTags.length ? `<div class="order-tags">🍎 营养亮点：${commonTags.map(t=>`<span class="order-tag">${t}</span>`).join('')}</div>` : ''}
+      <p style="font-size:12px;color:#999;margin-top:8px;">建议每餐保证蔬菜不少于2种，烹饪以蒸、煮、炖为主。</p>
+    </div>
+
+    <div class="cart-actions">
+      <button class="btn btn-outline" onclick="cartClear()">🧹 清空</button>
+      <button class="btn btn-primary" onclick="showMain()">📋 继续点菜</button>
+    </div>
+  `;
+}
+
+function cartQty(i, delta) {
+  cart[i].qty += delta;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  updateCartBadge();
+  renderCart();
+}
+
+function cartRemove(i) {
+  cart.splice(i, 1);
+  updateCartBadge();
+  renderCart();
+}
+
+function cartClear() {
+  if (confirm('确定清空点餐单吗？')) {
+    cart = [];
+    updateCartBadge();
+    renderCart();
+  }
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s, d) => s + d.qty, 0);
+  document.getElementById('cartBadge').textContent = count;
+}
+
+// ==================== GUIDE ====================
+function showGuide() {
+  document.getElementById('mainPage').style.display = 'none';
+  document.getElementById('cartPage').classList.remove('show');
+  document.getElementById('guidePage').classList.add('show');
+  document.getElementById('navGuide').classList.add('active');
+  document.getElementById('navMenu').classList.remove('active');
+  document.getElementById('navCart').classList.remove('active');
+  renderGuide();
+  window.scrollTo(0, 0);
+}
+
+function renderGuide() {
+  document.getElementById('guidePage').innerHTML = `
+    <h2 style="font-size:20px;color:#e891a5;margin-bottom:14px;">📖 健康饮食指南</h2>
+
+    <div class="guide-block">
+      <h3>✅ 推荐多吃</h3>
+      <ul>
+        <li>十字花科蔬菜：西兰花、花菜、卷心菜、白菜</li>
+        <li>深色蔬菜水果：菠菜、蓝莓、草莓、石榴、猕猴桃</li>
+        <li>菌菇类：香菇、木耳、银耳、金针菇</li>
+        <li>优质蛋白：鱼肉（深海鱼为佳）、去皮鸡肉、豆腐、鸡蛋</li>
+        <li>全谷物：燕麦、糙米、小米、薏仁、全麦</li>
+        <li>坚果种子（适量）：核桃、亚麻籽、奇亚籽、杏仁</li>
+        <li>健康脂肪：橄榄油、牛油果</li>
+        <li>饮品：绿茶、柠檬水、豆浆（适量）</li>
+      </ul>
+    </div>
+
+    <div class="guide-block">
+      <h3>❌ 尽量避免</h3>
+      <ul>
+        <li>含激素类：蜂王浆、蜂胶、雪蛤、胎盘、燕窝</li>
+        <li>酒精饮品（任何含酒精的都不要喝）</li>
+        <li>加工肉制品：培根、火腿、香肠、腊肉</li>
+        <li>油炸及烧烤食品</li>
+        <li>高糖食物：甜点、含糖饮料、糖果</li>
+        <li>腌制食品：泡菜、咸菜、咸鱼</li>
+        <li>红肉限量：牛肉/猪肉每周不超过3次</li>
+        <li>慎用保健品/补品（需咨询医生）</li>
+      </ul>
+    </div>
+
+    <div class="guide-block">
+      <h3>🍳 推荐烹饪方式</h3>
+      <ul>
+        <li>清蒸（最能保留食材营养）</li>
+        <li>水煮 / 白灼</li>
+        <li>炖 / 煲</li>
+        <li>凉拌（少油调料）</li>
+        <li>快炒（少油、控温）</li>
+      </ul>
+      <p style="color:#ff4757;margin-top:6px;">🚫 避免：油炸、烧烤、烟熏、腌制</p>
+    </div>
+
+    <div class="guide-block">
+      <h3>💡 小贴士</h3>
+      <ul>
+        <li>少食多餐，每日可分5-6餐</li>
+        <li>每天饮水1500-2000ml（白开水、淡茶为主）</li>
+        <li>保持健康体重，BMI控制在18.5-23.9</li>
+        <li>天然豆制品（豆腐/豆浆）可正常食用，不会增加复发风险</li>
+        <li>放化疗期间如口腔溃疡，选择软烂、温和的食物</li>
+        <li>恶心时可含姜片或喝姜茶</li>
+        <li>食欲不振时选择营养密度高的食物（蛋、鱼、奶）</li>
+      </ul>
+    </div>
+
+    <div class="guide-warn">
+      <p>⚠️ 饮食调理不能替代规范治疗！请务必遵医嘱定期复查。祝早日康复！💗</p>
+    </div>
+  `;
+}
+
+// ==================== MAIN ====================
+function showMain() {
+  document.getElementById('mainPage').style.display = 'block';
+  document.getElementById('cartPage').classList.remove('show');
+  document.getElementById('guidePage').classList.remove('show');
+  document.getElementById('navMenu').classList.add('active');
+  document.getElementById('navCart').classList.remove('active');
+  document.getElementById('navGuide').classList.remove('active');
+  renderDishes();
+  window.scrollTo(0, 0);
+}
+
+// ==================== UTILS ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 1800);
+}
+
+// ==================== INIT ====================
+renderCatTabs();
+renderDishes();
+updateCartBadge();
+</script>
+</body>
+</html>
